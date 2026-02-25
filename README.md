@@ -35,6 +35,14 @@ pnpm run build:ios:device
 pnpm run build:ios:prod
 ```
 
+### Local Runs 
+
+```bash
+pnpm run ios
+pnpm run android
+```
+
+
 Node version requirement: `>=20`.
 
 ## Screens
