@@ -17,11 +17,11 @@ cp .env.example .env
 The app reads this variable at build time via Expo's `EXPO_PUBLIC_` convention. There is no hardcoded fallback — the app will error if the variable is missing.
 
 ## Setup & Usage
-##I have have chosen ignite cli to scaffold the app, as it would be time consuming to start with community-cli. Prebuilding the app creates android and ios directory which can be manipulated for further custom native side injection. However looking at the scope of task chose expo prebuild.
+## I have chosen ignite cli to scaffold the app, as it would be time consuming to start with community-cli. Prebuilding the app creates android and ios directory which can be manipulated for further custom native side injection. However looking at the scope of task chose expo prebuild.
 
 
 ```bash
-pmpm prebuild:clean   #this will regenrate all assets as fresh (Suggested if requires fresh branding, skip it if internal feature assessment is of more concern)
+pmpm prebuild:clean   #this will regenerate all assets as fresh (Suggested if requires fresh branding, skip it if internal feature assessment is of more concern)
 ```
 
 
