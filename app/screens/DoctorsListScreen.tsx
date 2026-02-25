@@ -6,12 +6,12 @@ import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { useDoctors } from "@/hooks/useDoctors"
 import { useListAnimation } from "@/hooks/useListAnimation"
-import type { AppStackScreenProps } from "@/navigators/navigationTypes"
+import type { DoctorsStackScreenProps } from "@/navigators/navigationTypes"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 import type { Doctor } from "@/types"
 
-export const DoctorsListScreen: FC<AppStackScreenProps<"DoctorsList">> =
+export const DoctorsListScreen: FC<DoctorsStackScreenProps<"DoctorsList">> =
   function DoctorsListScreen({ navigation }) {
     const { themed, theme } = useAppTheme()
     const { data: doctors, isLoading, isError, refetch } = useDoctors()

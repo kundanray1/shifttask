@@ -12,6 +12,7 @@ import { useSafeAreaInsetsStyle } from "@/utils/useSafeAreaInsetsStyle"
 
 const LANGUAGES = [
   { code: "en", label: "EN", name: "English" },
+  { code: "ne", label: "NE", name: "नेपाली" },
   { code: "hi", label: "HI", name: "हिन्दी" },
   { code: "es", label: "ES", name: "Español" },
 ] as const

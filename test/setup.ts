@@ -47,6 +47,36 @@ jest.mock("@expo/vector-icons", () => {
   }
 })
 
+jest.mock("react-native-calendars", () => {
+  const React = require("react") // eslint-disable-line @typescript-eslint/no-require-imports
+  const { View, Pressable, Text } = require("react-native") // eslint-disable-line @typescript-eslint/no-require-imports
+  const Calendar = (props: any) => {
+    const markedJson = JSON.stringify(props.markedDates ?? {})
+    return React.createElement(
+      View,
+      { testID: props.testID || "calendar-widget" },
+      React.createElement(
+        Pressable,
+        {
+          testID: "calendar-day-press",
+          onPress: () => props.onDayPress?.({ dateString: "2025-01-06" }),
+        },
+        React.createElement(Text, null, "MockCalendar"),
+      ),
+      React.createElement(
+        Pressable,
+        {
+          testID: "calendar-month-change",
+          onPress: () => props.onMonthChange?.({ year: 2025, month: 2, dateString: "2025-02-01" }),
+        },
+        React.createElement(Text, null, "NextMonth"),
+      ),
+      React.createElement(Text, { testID: "calendar-marked-dates" }, markedJson),
+    )
+  }
+  return { Calendar }
+})
+
 jest.mock("i18next", () => ({
   __esModule: true,
   default: {

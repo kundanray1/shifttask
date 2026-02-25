@@ -9,7 +9,7 @@ export type PersistNavigationConfig = ConfigBaseProps["persistNavigation"]
 const BaseConfig: ConfigBaseProps = {
   persistNavigation: "dev",
   catchErrors: "always",
-  exitRoutes: ["Welcome", "DoctorsList"],
+  exitRoutes: ["DoctorsList"],
 }
 
 export default BaseConfig

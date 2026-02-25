@@ -11,6 +11,7 @@ interface BookingBase {
   doctorId: DoctorId
   date: ISODateString
   start: TimeString
+  createdAt: string
 }
 
 export interface ConfirmedBooking extends BookingBase {

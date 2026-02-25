@@ -7,27 +7,12 @@ import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 import type { Doctor } from "@/types"
 
-const AVATAR_COLORS = [
-  "#A8D8EA",
-  "#AA96DA",
-  "#FCBAD3",
-  "#FFFFD2",
-  "#B5EAD7",
-  "#C7CEEA",
-  "#E2F0CB",
-  "#FFDAC1",
-  "#F0E6EF",
-  "#D4E09B",
-  "#CBF3F0",
-  "#FFE5D9",
-] as const
-
-function avatarColorForName(name: string): string {
+function avatarColorForName(name: string, avatarColors: readonly string[]): string {
   let hash = 0
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash)
   }
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
+  return avatarColors[Math.abs(hash) % avatarColors.length]
 }
 
 interface DoctorCardProps {
@@ -42,7 +27,7 @@ export const DoctorCard = memo(function DoctorCard({
   animatedStyle,
 }: DoctorCardProps) {
   const { themed, theme } = useAppTheme()
-  const avatarBg = avatarColorForName(doctor.name)
+  const avatarBg = avatarColorForName(doctor.name, theme.colors.avatarColors)
 
   return (
     <Animated.View style={animatedStyle}>

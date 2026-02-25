@@ -7,12 +7,13 @@ import "intl-pluralrules"
 import en, { Translations } from "./en"
 import es from "./es"
 import hi from "./hi"
+import ne from "./ne"
 
 const fallbackLocale = "en-US"
 
 const systemLocales = Localization.getLocales()
 
-const resources = { en, es, hi }
+const resources = { en, es, hi, ne }
 const supportedTags = Object.keys(resources)
 
 const systemTagMatchesSupportedTags = (deviceTag: string) => {

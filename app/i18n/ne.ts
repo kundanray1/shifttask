@@ -1,0 +1,85 @@
+import { Translations } from "./en"
+
+const ne: Translations = {
+  common: {
+    ok: "ठीक छ",
+    cancel: "रद्द गर्नुहोस्",
+    back: "पछाडि",
+    keep: "राख्नुहोस्",
+  },
+  tabs: {
+    doctors: "डाक्टरहरू",
+    bookings: "बुकिङहरू",
+  },
+  errorScreen: {
+    title: "केही गलत भयो!",
+    friendlySubtitle:
+      "एउटा अप्रत्याशित त्रुटि भयो। कृपया एप पुनः सुरु गर्नुहोस् वा समस्या रहिरहेमा सहयोगमा सम्पर्क गर्नुहोस्।",
+    reset: "एप पुनः सुरु गर्नुहोस्",
+    traceTitle: "%{name} स्ट्याकबाट त्रुटि",
+  },
+  emptyStateComponent: {
+    generic: {
+      heading: "यहाँ अझै केही छैन",
+      content: "कुनै डाटा भेटिएन। रिफ्रेस गर्न तल तान्नुहोस् वा पछि पुनः प्रयास गर्नुहोस्।",
+      button: "पुनः प्रयास गर्नुहोस्",
+    },
+  },
+  doctorsListScreen: {
+    title: "डाक्टरहरू",
+    subtitle: "भेटघाट बुक गर्नुहोस्",
+    emptyHeading: "कुनै डाक्टर भेटिएन",
+    emptyContent: "अहिले कुनै डाक्टर उपलब्ध छैनन्। रिफ्रेस गर्न तल तान्नुहोस्।",
+    errorTitle: "केही गलत भयो",
+    errorBody: "डाक्टरहरूको सूची लोड गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।",
+    retry: "पुनः प्रयास गर्नुहोस्",
+    doctorCard: "उपलब्धता हेर्नुहोस्",
+  },
+  doctorDetailScreen: {
+    availability: "उपलब्धता",
+    availableSlots: "उपलब्ध समय",
+    selectSlot: "एउटा समय छान्नुहोस्",
+    selectDay: "एउटा दिन छान्नुहोस्",
+    morning: "बिहान",
+    morningRange: "८ AM – १२ PM",
+    afternoon: "दिउँसो",
+    afternoonRange: "१२ PM – ५ PM",
+    evening: "साँझ",
+    eveningRange: "५ PM – ९ PM",
+    noSlots: "कुनै समय उपलब्ध छैन",
+    noSlotsContent: "छानिएको दिनमा यस डाक्टरको कुनै उपलब्ध समय छैन।",
+    noDays: "कुनै उपलब्धता छैन",
+    noDaysContent: "यस हप्ता यस डाक्टरको कुनै तालिका छैन।",
+    errorTitle: "केही गलत भयो",
+    errorBody: "तालिका लोड गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।",
+    retry: "पुनः प्रयास गर्नुहोस्",
+    bookSlot: "बुक गर्नुहोस्",
+    slotTime: "{{start}} – {{end}}",
+  },
+  bookingConfirmationScreen: {
+    title: "बुकिङ पुष्टि गर्नुहोस्",
+    doctor: "डाक्टर",
+    date: "मिति",
+    time: "समय",
+    confirm: "बुकिङ पुष्टि गर्नुहोस्",
+    alreadyBooked: "यो समय पहिलेनै बुक भइसकेको छ",
+    alreadyBookedTitle: "पहिलेनै बुक भएको",
+    successTitle: "बुकिङ पुष्टि भयो",
+    successBody: "तपाईंको भेटघाट सफलतापूर्वक बुक भयो।",
+  },
+  myBookingsScreen: {
+    title: "मेरा बुकिङहरू",
+    emptyHeading: "कुनै बुकिङ छैन",
+    emptyContent: "तपाईंले अझै कुनै बुकिङ गर्नुभएको छैन। डाक्टर खोज्नुहोस् र भेटघाट बुक गर्नुहोस्।",
+    cancelBooking: "रद्द गर्नुहोस्",
+    confirmed: "पुष्टि भयो",
+    pending: "पर्खिरहेको",
+    canceled: "रद्द भयो",
+    failed: "असफल",
+    cancelConfirmTitle: "बुकिङ रद्द गर्नुहोस्",
+    cancelConfirmBody: "के तपाईं यो बुकिङ रद्द गर्न निश्चित हुनुहुन्छ?",
+    bookedAt: "बुक गरिएको {{date}}",
+  },
+}
+
+export default ne

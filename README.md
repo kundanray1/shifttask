@@ -1,148 +1,134 @@
 # ShiftCare Technical Challenge (Mobile)
 
-A React Native (Expo) app for scheduling appointments. Users can browse doctors, view 30‑minute availability slots, and book appointments with persistence.
+A React Native (Expo) app for scheduling doctor appointments. Users browse doctors, view 30-minute availability slots, and book appointments with local persistence.
 
-## API Dataset
+## Environment Variables
 
-The default availability/doctors API URL is:
+Copy `.env.example` to `.env` before running the app:
 
-```text
-https://raw.githubusercontent.com/suyogshiftcare/jsontest/main/available.json
+```bash
+cp .env.example .env
 ```
 
-To override it, copy `.env.example` to `.env` and set:
+| Variable | Required | Description |
+| -------- | -------- | ----------- |
+| `EXPO_PUBLIC_AVAILABILITY_API_URL` | Yes | Doctors availability API endpoint |
 
-- `EXPO_PUBLIC_AVAILABILITY_API_URL`, or  
-- `AVAILABILITY_API_URL`
-
-Restart the dev server after changing `.env`.
-
-## Features / Requirements Coverage
-
-- Doctors List (Home)
-- Doctor Detail / Availability with weekly schedule + 30‑minute slots
-- Booking Confirmation
-- My Bookings (list + cancel)
-- React Navigation setup
-- Bookings persisted locally (AsyncStorage)
-- Loading/error states for all network interactions
-- Double‑booking prevention for the same doctor/time
-- Time zone documented (device local time)
-- Automated tests covering edge + negative cases
+The app reads this variable at build time via Expo's `EXPO_PUBLIC_` convention. There is no hardcoded fallback — the app will error if the variable is missing.
 
 ## Setup & Usage
 
 ```bash
+cp .env.example .env   # configure env vars
 pnpm install
 pnpm run start
 ```
 
-To run on a local simulator or device, run an EAS build first:
+### Local Builds (iOS)
+
+Fastlane is required on the system before building locally:
 
 ```bash
- brew install fastlane   #For Mac: Local build for eas needs fastlane so make sure is installed in your system
-pnpm run build:ios:sim    # build for iOS simulator
-pnpm run build:ios:device # build for iOS device
-pnpm run build:ios:prod   # production iOS build
+brew install fastlane
+pnpm run build:ios:sim
+pnpm run build:ios:device
+pnpm run build:ios:prod
 ```
-
-### `./assets`
-
-Assets are organized under `assets/icons` and `assets/images`. Use them in your app with `require` or your preferred image component.
-
-## Scripts
-
-- `pnpm run start` – Start Expo dev server
-- `pnpm run android` / `pnpm run ios` – Run on device/simulator
-- `pnpm run lint` – Lint and fix
-- `pnpm run test` – Run tests
-- `pnpm run test:maestro` – Run Maestro e2e tests (set `MAESTRO_APP_ID` to your app id)
-
-The app id can be found in `app.json` under `android.package` and `ios.bundleIdentifier`.
-
-
 
 Node version requirement: `>=20`.
 
-## App Structure
+## Screens
 
-This project mirrors the older codebase layout for clarity:
-
-- `app/components` — shared UI components
-- `app/screens` — screen implementations
-- `app/services` — API + storage adapters
-- `app/hooks` — custom hooks (TanStack Query)
-- `app/navigators` — navigation setup
-- `app/utils` — helpers, date/slot utilities
-- `app/context` — light app context (if needed)
-- `app/theme` — colors, typography, spacing
+| Screen                 | Purpose                                     |
+| ---------------------- | ------------------------------------------- |
+| Doctors List (Home)    | Browse doctors with loading/error/empty UI  |
+| Doctor Detail          | Weekly schedule + 30-minute slot selection   |
+| Booking Confirmation   | Summary + confirm (prevents double-booking) |
+| My Bookings            | List bookings with status + cancel flow     |
 
 ## Data & Booking Rules
 
-- Each doctor has weekly schedule windows (`day`, `start`, `end`).
-- Windows are converted into **30‑minute slots**.
+- Each doctor has weekly schedule windows (day, start, end).
+- Windows are converted into 30-minute slots.
 - A slot is valid only if `slotStart + 30min <= windowEnd`.
-- Booked slots are unavailable and must not be double‑booked.
+- Booked slots are unavailable and must not be double-booked.
+- Cancel restores slot availability.
 
-**Time zone assumption:** use device local time for all slot generation and display.
+## Time Zone Handling
+
+- API responses include each doctor's IANA timezone (e.g. `Australia/Sydney`).
+- Doctor-local availability times are converted to **UTC** at slot-generation time using `date-fns-tz`.
+- All internal storage (slots, bookings, SlotKeys) uses UTC dates and times.
+- The UI converts UTC to the **device's local timezone** for display, ensuring consistent behavior worldwide.
+- Conversion utilities live in `app/utils/timezone.ts` (`toUtc`, `utcToLocalDisplay`, `utcToLocalDate`, `utcToLocalMinutes`).
 
 ## State & Data Fetching
 
-- **TanStack Query** with custom hooks is the single source of truth for fetching, mutation, and invalidation.
-- Bookings and offline queue state are persisted locally (AsyncStorage). Redux Toolkit can be used for local state if needed.
+- **TanStack Query** with custom hooks (`useDoctors`, `useDoctorSchedule`) as the single source of truth for fetch/mutation/invalidation.
+- **Redux Toolkit** for bookings and selection state.
+- **redux-persist + AsyncStorage** for booking persistence across app restarts.
 
 ## Offline Behavior
 
-- Bookings can be created while offline and are marked **pending**.
+- Bookings can be created while offline and marked `pending`.
 - When the device reconnects, pending bookings are synced and resolved.
 
-## TypeScript Practices
+## Architecture
 
-- Discriminated unions for booking status
-- Utility types (`Record`, `Extract`, `Exclude`)
-- Template literal types for slot keys
-- `useRef` for UI control and sync locks
+```
+app/
+├── components/       Shared UI (Screen, Text, Icon, Button, doctor/, layout/, navigation/)
+├── screens/          Screen implementations
+├── services/api/     API adapter + ShiftCare service
+├── hooks/            Custom hooks (TanStack Query wrappers)
+├── navigators/       React Navigation (root stack + bottom tabs)
+├── store/            Redux slices (bookings, selection)
+├── types/            TypeScript types (Doctor, Slot, Booking, Pagination)
+├── utils/            Helpers (slot generation, timezone conversion, date formatting, storage)
+├── i18n/             Internationalization (en, es, hi)
+├── theme/            Colors, typography, spacing tokens
+└── config/           Environment & app config
+```
 
 ## Testing
 
-Automated tests cover:
+Tests focus on negative and edge cases:
 
-- Edge cases (short windows, boundary times)
-- Negative cases (double‑booking attempts, invalid times)
-- Booking/queue reconciliation
-
-Run tests:
+- **Slot generation**: exact 30-min boundary, windows < 30 min, unaligned end times, invalid inputs, UTC date-shift across timezones
+- **Timezone conversion**: doctor-local to UTC, UTC to local display, same slot across different device timezones, UTC-based double-booking prevention
+- **Booking logic**: double-booking prevention (confirmed/pending), re-booking canceled/failed, cancel non-existent
+- **Selectors**: canceled slots excluded from active, incomplete selection invalid
+- **API errors**: all HTTP error codes, network failures, timeouts
+- **UI edge states**: empty lists, error with retry, disabled interactions, unavailable calendar days
 
 ```bash
 pnpm run test
+pnpm run lint:check
+pnpm run compile
 ```
 
-## Assumptions & Design Decisions
+## Assumptions & Limitations
 
-- Non‑authenticated experience for simplicity.
-- Offline sync is simulated locally (no backend writes).
-- Calendar UI uses a library component for stability and time savings.
-- Device local time is used for slot computation and display.
+- Non-authenticated experience (no login required).
+- No real backend write — bookings are local-only.
+- Schedule times are normalized to UTC internally; display uses device local time.
+- Timezone conversion depends on `date-fns-tz` and the `Intl` API for IANA timezone data.
 
-## Known Limitations & Future Enhancements
+## Future Guardrails
 
-- No real server‑side booking or conflict resolution.
-- Improved calendar UX and multi‑time‑zone support.
-- Better offline conflict resolution with user prompts.
-- Performance optimizations for large datasets.
+Additional checks we would add with more time:
+
+- [ ] **Snapshot / visual regression tests** for screen layouts to catch unintended UI drift.
+- [ ] **E2E tests** (Maestro or Detox) covering the full booking flow end-to-end.
+- [ ] **Offline queue reconciliation tests** verifying pending → confirmed/failed transitions on reconnect.
+- [ ] **Performance benchmarks** for FlatList rendering with large doctor/slot datasets.
+- [ ] **API contract tests** (e.g., Pact) to validate the doctor/schedule response schema.
+- [ ] **Bundle size monitoring** to prevent regression from large dependency additions.
+- [ ] **Deep link integration tests** verifying navigation state restoration from URLs.
+- [ ] **Concurrency guard tests** for offline sync mutex preventing parallel sync runs.
+- [ ] **DST transition tests** verifying correct slot generation around daylight-saving boundaries.
+- [ ] **Multi-timezone integration tests** simulating bookings from devices in different timezones.
 
 ## Git Workflow
 
-Clean history with short‑lived feature branches and Conventional Commits.
-
-Examples:
-
-- `feat: add doctors list screen`
-- `feat: generate 30-min slots`
-- `fix: prevent double-booking`
-- `test: add slot edge-case coverage`
-- `docs: update README`
-
-## AI Usage Notice
-
-The challenge explicitly discourages AI‑generated full implementations. AI may be used for learning or small snippets, but core logic, components, and tests should be written by the developer.
+Clean history with short-lived feature branches and Conventional Commits.

@@ -1,8 +1,9 @@
-import Constants from "expo-constants"
-
-const DEFAULT_AVAILABILITY_API_URL =
-  "https://raw.githubusercontent.com/suyogshiftcare/jsontest/main/available.json"
-
 export function getAvailabilityApiUrl(): string {
-  return Constants.expoConfig?.extra?.AVAILABILITY_API_URL ?? DEFAULT_AVAILABILITY_API_URL
+  const url = process.env.EXPO_PUBLIC_AVAILABILITY_API_URL
+  if (!url) {
+    throw new Error(
+      "EXPO_PUBLIC_AVAILABILITY_API_URL is not set. Copy .env.example to .env and configure it.",
+    )
+  }
+  return url
 }
