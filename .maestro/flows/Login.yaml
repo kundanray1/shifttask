@@ -1,0 +1,12 @@
+#flow: Login
+#intent:
+# Open up our app and use the default credentials to login
+# and navigate to the demo screen
+
+appId: ${MAESTRO_APP_ID} # the app id of the app we want to test
+# You can find the appId in `app.json` as "package" (android) and "bundleIdentifier" (ios)
+onFlowStart:
+  - runFlow: ../shared/_OnFlowStart.yaml
+---
+- runFlow: ../shared/_Login.yaml
+
