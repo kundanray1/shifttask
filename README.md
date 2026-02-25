@@ -24,24 +24,49 @@ pnpm install
 pnpm run start
 ```
 
-### Local Builds (iOS)
+### Local Builds
 
 Fastlane is required on the system before building locally:
 
+#### iOS
+
 ```bash
 brew install fastlane
-pnpm run build:ios:sim
-pnpm run build:ios:device
-pnpm run build:ios:prod
+pnpm run build:ios:sim        # Simulator build
+pnpm run build:ios:device     # Physical device build
+pnpm run build:ios:preview    # Preview build
+pnpm run build:ios:prod       # Production build
 ```
 
-### Local Runs 
+#### Android
 
 ```bash
-pnpm run ios
-pnpm run android
+pnpm run build:android:sim    # Emulator build
+pnpm run build:android:device # Physical device build
+pnpm run build:android:preview # Preview build
+pnpm run build:android:prod   # Production build
 ```
 
+### Running on Device / Emulator
+
+```bash
+pnpm run ios                  # Run on iOS simulator
+pnpm run android              # Run on Android emulator
+```
+
+#### Android ADB Port Forwarding
+
+If the Android emulator cannot reach the dev server or API, reverse the required ports:
+
+```bash
+pnpm run adb
+```
+
+### Prebuild
+
+```bash
+pnpm run prebuild:clean       # Regenerate native projects from scratch
+```
 
 Node version requirement: `>=20`.
 
