@@ -1,19 +1,9 @@
 import { ComponentProps } from "react"
-import { BottomTabScreenProps } from "@react-navigation/bottom-tabs"
-import { CompositeScreenProps, NavigationContainer } from "@react-navigation/native"
+import { NavigationContainer } from "@react-navigation/native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 
 import type { DoctorId, Slot } from "@/types"
 
-// Demo Tab Navigator types
-export type DemoTabParamList = {
-  DemoCommunity: undefined
-  DemoShowroom: { queryIndex?: string; itemIndex?: string }
-  DemoDebug: undefined
-  DemoPodcastList: undefined
-}
-
-// App Stack Navigator types
 export type AppStackParamList = {
   Welcome: undefined
   Login: undefined
@@ -21,17 +11,11 @@ export type AppStackParamList = {
   DoctorDetail: { doctorId: DoctorId }
   BookingConfirmation: { slot: Slot }
   MyBookings: undefined
-  // 🔥 Your screens go here
 }
 
 export type AppStackScreenProps<T extends keyof AppStackParamList> = NativeStackScreenProps<
   AppStackParamList,
   T
->
-
-export type DemoTabScreenProps<T extends keyof DemoTabParamList> = CompositeScreenProps<
-  BottomTabScreenProps<DemoTabParamList, T>,
-  AppStackScreenProps<keyof AppStackParamList>
 >
 
 export interface NavigationProps extends Partial<

@@ -25,14 +25,46 @@ jest.doMock("react-native", () => {
   )
 })
 
+jest.mock("react-native-keyboard-controller", () => ({
+  KeyboardAwareScrollView: ({ children }: any) => children,
+  KeyboardProvider: ({ children }: any) => children,
+  useKeyboardHandler: jest.fn(),
+  useReanimatedKeyboardAnimation: () => ({ height: { value: 0 }, progress: { value: 0 } }),
+}))
+
+jest.mock("react-native-edge-to-edge", () => ({
+  SystemBars: () => null,
+}))
+
+jest.mock("@expo/vector-icons", () => {
+  const React = require("react") // eslint-disable-line @typescript-eslint/no-require-imports
+  const { Text } = require("react-native") // eslint-disable-line @typescript-eslint/no-require-imports
+  const MockIcon = (props: any) => React.createElement(Text, { testID: props.testID }, props.name)
+  return {
+    Ionicons: MockIcon,
+    MaterialIcons: MockIcon,
+    FontAwesome: MockIcon,
+  }
+})
+
 jest.mock("i18next", () => ({
-  currentLocale: "en",
-  t: (key: string, params: Record<string, string>) => {
-    return `${key} ${JSON.stringify(params)}`
+  __esModule: true,
+  default: {
+    language: "en",
+    isInitialized: true,
+    changeLanguage: jest.fn(),
+    t: (key: string, _params?: Record<string, string>) => key,
+    use: jest.fn().mockReturnThis(),
+    init: jest.fn(),
   },
-  translate: (key: string, params: Record<string, string>) => {
-    return `${key} ${JSON.stringify(params)}`
-  },
+}))
+
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: "en", changeLanguage: jest.fn() },
+  }),
+  initReactI18next: { type: "3rdParty", init: jest.fn() },
 }))
 
 jest.mock("expo-localization", () => ({
@@ -41,14 +73,8 @@ jest.mock("expo-localization", () => ({
 }))
 
 jest.mock("../app/i18n/index.ts", () => ({
-  i18n: {
-    isInitialized: true,
-    language: "en",
-    t: (key: string, params: Record<string, string>) => {
-      return `${key} ${JSON.stringify(params)}`
-    },
-    numberToCurrency: jest.fn(),
-  },
+  isRTL: false,
+  initI18n: jest.fn(),
 }))
 
 declare const tron // eslint-disable-line @typescript-eslint/no-unused-vars

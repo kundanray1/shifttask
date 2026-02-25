@@ -1,5 +1,3 @@
-/** Core domain types (Doctor, Schedule, Slot, Booking) + client-side pagination. No demo/episode types. */
-
 export type { Doctor, DoctorId } from "./doctor"
 export type { ScheduleWindow } from "./schedule"
 export type { Slot, SlotKey, ISODateString, TimeString } from "./slot"
