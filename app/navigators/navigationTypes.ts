@@ -1,10 +1,9 @@
 import { ComponentProps } from "react"
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs"
-import {
-  CompositeScreenProps,
-  NavigationContainer,
-} from "@react-navigation/native"
+import { CompositeScreenProps, NavigationContainer } from "@react-navigation/native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
+
+import type { DoctorId, Slot } from "@/types"
 
 // Demo Tab Navigator types
 export type DemoTabParamList = {
@@ -18,6 +17,10 @@ export type DemoTabParamList = {
 export type AppStackParamList = {
   Welcome: undefined
   Login: undefined
+  DoctorsList: undefined
+  DoctorDetail: { doctorId: DoctorId }
+  BookingConfirmation: { slot: Slot }
+  MyBookings: undefined
   // 🔥 Your screens go here
 }
 

@@ -70,7 +70,9 @@ bin/Exponent.app
 
 expo-env.d.ts
 
-## Secrets
+## Secrets / env
+.env
+.env.local
 npm-debug.*
 *.jks
 *.p8

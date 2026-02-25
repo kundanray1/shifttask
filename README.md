@@ -4,9 +4,18 @@ A React Native (Expo) app for scheduling appointments. Users can browse doctors,
 
 ## API Dataset
 
+The default availability/doctors API URL is:
+
 ```text
 https://raw.githubusercontent.com/suyogshiftcare/jsontest/main/available.json
 ```
+
+To override it, copy `.env.example` to `.env` and set:
+
+- `EXPO_PUBLIC_AVAILABILITY_API_URL`, or  
+- `AVAILABILITY_API_URL`
+
+Restart the dev server after changing `.env`.
 
 ## Features / Requirements Coverage
 

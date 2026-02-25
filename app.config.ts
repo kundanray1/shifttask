@@ -8,6 +8,12 @@ import { ExpoConfig, ConfigContext } from "@expo/config"
  */
 import "tsx/cjs"
 
+// Load .env into process.env (app.config runs in Node)
+require("dotenv").config()
+
+const DEFAULT_AVAILABILITY_API_URL =
+  "https://raw.githubusercontent.com/suyogshiftcare/jsontest/main/available.json"
+
 /**
  * @param config ExpoConfig coming from the static config app.json if it exists
  *
@@ -21,6 +27,10 @@ module.exports = ({ config }: ConfigContext): Partial<ExpoConfig> => {
     ...config,
     extra: {
       ...config.extra,
+      AVAILABILITY_API_URL:
+        process.env.EXPO_PUBLIC_AVAILABILITY_API_URL ??
+        process.env.AVAILABILITY_API_URL ??
+        DEFAULT_AVAILABILITY_API_URL,
       eas: {
         projectId: "832b1094-ad48-4ac8-97cc-e137d9ead998",
       },
