@@ -36,7 +36,7 @@ export interface ApiConfig {
   timeout: number
 }
 
-/* ---------- Demo (legacy): kept for import compatibility, non-functional ---------- */
+/* ---------- Demo (legacy): kept for import compatibility just for assignent, non-functional ---------- */
 
 /** @deprecated Demo data only. Exported so existing imports do not break. */
 export interface EpisodeItem {

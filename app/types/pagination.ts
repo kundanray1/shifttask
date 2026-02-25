@@ -22,11 +22,7 @@ export interface PaginatedResult<T> {
  * Slice a flat array into a page and attach pagination meta.
  * Use when the API returns a full array and the UI requests page + perPage.
  */
-export function paginateArray<T>(
-  items: T[],
-  page: number,
-  perPage: number,
-): PaginatedResult<T> {
+export function paginateArray<T>(items: T[], page: number, perPage: number): PaginatedResult<T> {
   const total = items.length
   const totalPages = perPage > 0 ? Math.max(1, Math.ceil(total / perPage)) : 0
   const oneBased = Math.max(1, page)
