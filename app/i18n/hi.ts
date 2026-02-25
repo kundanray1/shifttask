@@ -53,6 +53,7 @@ const hi: Translations = {
     errorTitle: "कुछ गलत हो गया",
     errorBody: "शेड्यूल लोड नहीं हो सका। कृपया पुनः प्रयास करें।",
     retry: "पुनः प्रयास करें",
+    offlineNotice: "आप ऑफ़लाइन हैं। कैश की गई उपलब्धता दिखा रहे हैं।",
     bookSlot: "बुक करें",
     slotTime: "{{start}} – {{end}}",
   },
@@ -62,6 +63,8 @@ const hi: Translations = {
     date: "तारीख",
     time: "समय",
     confirm: "बुकिंग की पुष्टि करें",
+    confirmOffline: "ऑफ़लाइन बुक करें",
+    offlineNotice: "आप ऑफ़लाइन हैं। यह बुकिंग पुनः कनेक्ट होने पर सिंक होगी।",
     alreadyBooked: "यह स्लॉट पहले से बुक है",
     alreadyBookedTitle: "पहले से बुक",
     successTitle: "बुकिंग पुष्टि",
@@ -79,6 +82,8 @@ const hi: Translations = {
     cancelConfirmTitle: "बुकिंग रद्द करें",
     cancelConfirmBody: "क्या आप वाकई इस बुकिंग को रद्द करना चाहते हैं?",
     bookedAt: "बुक किया {{date}}",
+    offlineNotice: "आप ऑफ़लाइन हैं। लंबित बुकिंग पुनः कनेक्ट होने पर सिंक होंगी।",
+    pendingSyncNotice: "{{count}} बुकिंग सिंक की प्रतीक्षा में।",
   },
 }
 

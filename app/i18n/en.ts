@@ -51,6 +51,7 @@ const en = {
     errorTitle: "Something went wrong",
     errorBody: "We couldn't load the schedule. Please try again.",
     retry: "Try Again",
+    offlineNotice: "You're offline. Showing cached availability.",
     bookSlot: "Book",
     slotTime: "{{start}} – {{end}}",
   },
@@ -60,6 +61,8 @@ const en = {
     date: "Date",
     time: "Time",
     confirm: "Confirm Booking",
+    confirmOffline: "Book Offline",
+    offlineNotice: "You're offline. This booking will be synced when you reconnect.",
     alreadyBooked: "This slot is already booked",
     alreadyBookedTitle: "Already Booked",
     successTitle: "Booking Confirmed",
@@ -77,6 +80,8 @@ const en = {
     cancelConfirmTitle: "Cancel Booking",
     cancelConfirmBody: "Are you sure you want to cancel this booking?",
     bookedAt: "Booked {{date}}",
+    offlineNotice: "You're offline. Pending bookings will sync when you reconnect.",
+    pendingSyncNotice: "{{count}} booking(s) waiting to sync.",
   },
 }
 

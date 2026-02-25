@@ -13,6 +13,7 @@ import {
 } from "redux-persist"
 
 import bookingsReducer from "./bookingsSlice"
+import networkReducer from "./networkSlice"
 import selectionReducer from "./selectionSlice"
 
 const persistConfig = {
@@ -24,6 +25,7 @@ const persistConfig = {
 const rootReducer = combineReducers({
   selection: selectionReducer,
   bookings: bookingsReducer,
+  network: networkReducer,
 })
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)

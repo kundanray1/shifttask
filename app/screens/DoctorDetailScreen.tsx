@@ -11,6 +11,7 @@ import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { useDoctorSlots } from "@/hooks/useDoctorSchedule"
 import { useListAnimation } from "@/hooks/useListAnimation"
+import { useNetworkStatus } from "@/hooks/useNetworkStatus"
 import type { DoctorsStackScreenProps } from "@/navigators/navigationTypes"
 import { useAppDispatch, useAppSelector } from "@/store"
 import { selectBookedSlotKeys } from "@/store/bookingsSlice"
@@ -38,7 +39,8 @@ export const DoctorDetailScreen: FC<DoctorsStackScreenProps<"DoctorDetail">> =
     const { doctorId } = route.params
     const { themed, theme } = useAppTheme()
     const dispatch = useAppDispatch()
-    const { availableDaysOfWeek, getSlotsForDate, isLoading, isError, refetch } =
+    const { isConnected } = useNetworkStatus()
+    const { availableDaysOfWeek, getSlotsForDate, isLoading, isError, hasData, refetch } =
       useDoctorSlots(doctorId)
     const bookedSlotKeys = useAppSelector(selectBookedSlotKeys)
 
@@ -76,7 +78,7 @@ export const DoctorDetailScreen: FC<DoctorsStackScreenProps<"DoctorDetail">> =
       [dispatch],
     )
 
-    if (isLoading) {
+    if (isLoading && !hasData) {
       return (
         <Screen preset="fixed" contentContainerStyle={themed($screen)}>
           <DoctorDetailHeader name={doctorId} />
@@ -85,7 +87,7 @@ export const DoctorDetailScreen: FC<DoctorsStackScreenProps<"DoctorDetail">> =
       )
     }
 
-    if (isError) {
+    if (isError && !hasData) {
       return (
         <Screen preset="fixed" contentContainerStyle={themed($screen)}>
           <DoctorDetailHeader name={doctorId} />
@@ -139,6 +141,17 @@ export const DoctorDetailScreen: FC<DoctorsStackScreenProps<"DoctorDetail">> =
           contentContainerStyle={themed($scrollContent)}
         >
           <Animated.View style={headerStyle}>
+            {!isConnected && (
+              <View style={themed($offlineBanner)} testID="detail-offline-banner">
+                <Ionicons
+                  name="cloud-offline-outline"
+                  size={16}
+                  color={theme.colors.palette.accent500}
+                />
+                <Text tx="doctorDetailScreen:offlineNotice" style={themed($offlineBannerText)} />
+              </View>
+            )}
+
             <AvailabilityCalendar
               selectedDate={selectedDate}
               availableDaysOfWeek={availableDaysOfWeek}
@@ -183,6 +196,25 @@ const $screen: ThemedStyle<ViewStyle> = () => ({
 
 const $scrollContent: ThemedStyle<ViewStyle> = ({ spacing }) => ({
   paddingBottom: spacing.xxl,
+})
+
+const $offlineBanner: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
+  flexDirection: "row",
+  alignItems: "center",
+  gap: spacing.xs,
+  backgroundColor: colors.palette.accent100,
+  paddingVertical: spacing.sm,
+  paddingHorizontal: spacing.md,
+  borderRadius: spacing.xs,
+  marginHorizontal: spacing.md,
+  marginBottom: spacing.sm,
+})
+
+const $offlineBannerText: ThemedStyle<TextStyle> = ({ colors }) => ({
+  color: colors.palette.accent500,
+  fontSize: 13,
+  fontWeight: "500",
+  flex: 1,
 })
 
 const $slotsSection: ThemedStyle<ViewStyle> = ({ spacing }) => ({

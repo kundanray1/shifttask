@@ -6,6 +6,7 @@ import { HomeHeader } from "@/components/layout/HomeHeader"
 import { ScreenHeader } from "@/components/layout/ScreenHeader"
 import { BottomTabBar } from "@/components/navigation/BottomTabBar"
 import Config from "@/config"
+import { useOfflineSync } from "@/hooks/useOfflineSync"
 import { DoctorDetailHeaderRight } from "@/navigators/DoctorDetailHeaderRight"
 import { BookingConfirmationScreen } from "@/screens/BookingConfirmationScreen"
 import { DoctorDetailScreen } from "@/screens/DoctorDetailScreen"
@@ -114,6 +115,9 @@ const AppStackNavigator = () => {
   const {
     theme: { colors },
   } = useAppTheme()
+
+  const { isConnected } = useOfflineSync()
+  console.log("isConnected", isConnected)
 
   return (
     <RootStack.Navigator

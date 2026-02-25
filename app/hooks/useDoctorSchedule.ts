@@ -15,10 +15,11 @@ export function useDoctorSchedule(doctorId: DoctorId) {
 }
 
 export function useDoctorSlots(doctorId: DoctorId) {
-  const { data, isLoading, isError, refetch } = useDoctorSchedule(doctorId)
+  const { data, isLoading, isError, isFetched, refetch } = useDoctorSchedule(doctorId)
 
   const rawEntries = data?.entries
   const timezone = data?.timezone ?? "UTC"
+  const hasData = !!rawEntries
 
   const scheduleDays: ScheduleDay[] = useMemo(
     () => (rawEntries ? groupScheduleByDay(rawEntries) : []),
@@ -50,6 +51,8 @@ export function useDoctorSlots(doctorId: DoctorId) {
     timezone,
     isLoading,
     isError,
+    isFetched,
+    hasData,
     refetch,
   }
 }

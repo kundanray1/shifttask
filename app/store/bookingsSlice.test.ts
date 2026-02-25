@@ -3,9 +3,12 @@ import type { Booking, SlotKey } from "@/types"
 import bookingsReducer, {
   addBooking,
   cancelBooking,
+  confirmBooking,
+  failBooking,
   selectActiveBookings,
   selectBookedSlotKeys,
   selectIsSlotBooked,
+  selectPendingBookings,
   type BookingsState,
 } from "./bookingsSlice"
 
@@ -24,6 +27,12 @@ const initialState: BookingsState = { bySlotKey: {} }
 
 describe("bookingsSlice", () => {
   describe("addBooking", () => {
+    it("stores an offline booking as pending", () => {
+      const booking = makeBooking({ status: "pending" })
+      const state = bookingsReducer(initialState, addBooking(booking))
+      expect(state.bySlotKey[booking.slotKey].status).toBe("pending")
+    })
+
     it("prevents double-booking for confirmed slot", () => {
       const booking = makeBooking({ status: "confirmed" })
       const stateWithBooking: BookingsState = {
@@ -65,6 +74,62 @@ describe("bookingsSlice", () => {
     })
   })
 
+  describe("confirmBooking", () => {
+    it("promotes pending to confirmed", () => {
+      const booking = makeBooking({ status: "pending" })
+      const stateWithPending: BookingsState = {
+        bySlotKey: { [booking.slotKey]: booking },
+      }
+      const state = bookingsReducer(stateWithPending, confirmBooking(booking.slotKey))
+      expect(state.bySlotKey[booking.slotKey].status).toBe("confirmed")
+    })
+
+    it("does nothing for already confirmed booking", () => {
+      const booking = makeBooking({ status: "confirmed" })
+      const stateWithConfirmed: BookingsState = {
+        bySlotKey: { [booking.slotKey]: booking },
+      }
+      const state = bookingsReducer(stateWithConfirmed, confirmBooking(booking.slotKey))
+      expect(state.bySlotKey[booking.slotKey].status).toBe("confirmed")
+    })
+
+    it("does nothing for non-existent booking", () => {
+      const state = bookingsReducer(
+        initialState,
+        confirmBooking("nonexistent|2025-01-06|09:00" as SlotKey),
+      )
+      expect(state).toEqual(initialState)
+    })
+  })
+
+  describe("failBooking", () => {
+    it("marks pending as failed with error", () => {
+      const booking = makeBooking({ status: "pending" })
+      const stateWithPending: BookingsState = {
+        bySlotKey: { [booking.slotKey]: booking },
+      }
+      const state = bookingsReducer(
+        stateWithPending,
+        failBooking({ key: booking.slotKey, error: "Slot no longer available" }),
+      )
+      const updated = state.bySlotKey[booking.slotKey]
+      expect(updated.status).toBe("failed")
+      expect((updated as any).error).toBe("Slot no longer available")
+    })
+
+    it("does nothing for confirmed booking", () => {
+      const booking = makeBooking({ status: "confirmed" })
+      const stateWithConfirmed: BookingsState = {
+        bySlotKey: { [booking.slotKey]: booking },
+      }
+      const state = bookingsReducer(
+        stateWithConfirmed,
+        failBooking({ key: booking.slotKey, error: "test" }),
+      )
+      expect(state.bySlotKey[booking.slotKey].status).toBe("confirmed")
+    })
+  })
+
   describe("cancelBooking", () => {
     it("does nothing for non-existent booking", () => {
       const state = bookingsReducer(
@@ -99,26 +164,42 @@ describe("bookingsSlice", () => {
       start: "11:00",
       status: "canceled",
     })
+    const failed = makeBooking({
+      slotKey: "Dr. Test|2025-01-09|12:00" as SlotKey,
+      date: "2025-01-09",
+      start: "12:00",
+      status: "failed",
+    })
     const rootState = {
       bookings: {
         bySlotKey: {
           [confirmed.slotKey]: confirmed,
           [pending.slotKey]: pending,
           [canceled.slotKey]: canceled,
+          [failed.slotKey]: failed,
         },
       },
     }
 
-    it("selectActiveBookings excludes canceled", () => {
+    it("selectActiveBookings excludes canceled and failed", () => {
       const active = selectActiveBookings(rootState)
       expect(active).toHaveLength(2)
       expect(active.every((b) => ["confirmed", "pending"].includes(b.status))).toBe(true)
     })
 
-    it("selectBookedSlotKeys excludes canceled", () => {
+    it("selectPendingBookings returns only pending", () => {
+      const pendingList = selectPendingBookings(rootState)
+      expect(pendingList).toHaveLength(1)
+      expect(pendingList[0].status).toBe("pending")
+      expect(pendingList[0].slotKey).toBe(pending.slotKey)
+    })
+
+    it("selectBookedSlotKeys excludes canceled and failed", () => {
       const keys = selectBookedSlotKeys(rootState)
       expect(keys.has(confirmed.slotKey)).toBe(true)
+      expect(keys.has(pending.slotKey)).toBe(true)
       expect(keys.has(canceled.slotKey)).toBe(false)
+      expect(keys.has(failed.slotKey)).toBe(false)
     })
 
     it("selectIsSlotBooked returns false for canceled slot", () => {
@@ -127,6 +208,10 @@ describe("bookingsSlice", () => {
 
     it("selectIsSlotBooked returns false for unbooked slot", () => {
       expect(selectIsSlotBooked("Dr. Test", "2025-01-06", "14:00")(rootState)).toBe(false)
+    })
+
+    it("selectIsSlotBooked returns true for pending slot", () => {
+      expect(selectIsSlotBooked("Dr. Test", "2025-01-07", "10:00")(rootState)).toBe(true)
     })
   })
 })

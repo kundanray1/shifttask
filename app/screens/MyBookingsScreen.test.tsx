@@ -12,6 +12,11 @@ import type { Booking, SlotKey } from "@/types"
 
 import { MyBookingsScreen } from "./MyBookingsScreen"
 
+let mockIsConnected = true
+jest.mock("@/hooks/useNetworkStatus", () => ({
+  useNetworkStatus: () => ({ isConnected: mockIsConnected }),
+}))
+
 function makeBooking(overrides: Partial<Booking> = {}): Booking {
   return {
     id: "Dr. Test|2025-01-06|09:00",
@@ -62,6 +67,7 @@ const mockRoute = {
 describe("MyBookingsScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockIsConnected = true
   })
 
   it("shows empty state when no bookings exist", () => {
@@ -107,5 +113,101 @@ describe("MyBookingsScreen", () => {
       { wrapper: createWrapper(store) },
     )
     expect(getByTestId(`booking-created-at-${booking.slotKey}`)).toBeTruthy()
+  })
+
+  it("shows offline banner when device is offline", () => {
+    mockIsConnected = false
+    const booking = makeBooking({ status: "pending" })
+    const store = createStore({ [booking.slotKey]: booking })
+    const { getByTestId } = render(
+      <MyBookingsScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getByTestId("offline-banner")).toBeTruthy()
+  })
+
+  it("shows pending sync banner when online with pending bookings", () => {
+    mockIsConnected = true
+    const booking = makeBooking({ status: "pending" })
+    const store = createStore({ [booking.slotKey]: booking })
+    const { getByTestId } = render(
+      <MyBookingsScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getByTestId("pending-sync-banner")).toBeTruthy()
+  })
+
+  it("shows error reason for failed bookings", () => {
+    const failed = makeBooking({
+      status: "failed",
+      error: "Slot no longer available",
+    } as any)
+    const store = createStore({ [failed.slotKey]: failed })
+    const { getByTestId } = render(
+      <MyBookingsScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getByTestId(`booking-error-${failed.slotKey}`)).toBeTruthy()
+  })
+
+  it("renders hourglass icon for pending booking", () => {
+    const pending = makeBooking({ status: "pending" })
+    const store = createStore({ [pending.slotKey]: pending })
+    const { getByText } = render(
+      <MyBookingsScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getByText("hourglass-outline")).toBeTruthy()
+  })
+
+  it("renders checkmark icon for confirmed booking", () => {
+    const confirmed = makeBooking({ status: "confirmed" })
+    const store = createStore({ [confirmed.slotKey]: confirmed })
+    const { getByText } = render(
+      <MyBookingsScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getByText("checkmark-circle")).toBeTruthy()
+  })
+
+  it("renders distinct icons for pending vs confirmed bookings", () => {
+    const pending = makeBooking({
+      id: "Dr. Test|2025-01-07|10:00",
+      slotKey: "Dr. Test|2025-01-07|10:00" as SlotKey,
+      date: "2025-01-07",
+      start: "10:00",
+      status: "pending",
+    })
+    const confirmed = makeBooking({ status: "confirmed" })
+    const store = createStore({
+      [pending.slotKey]: pending,
+      [confirmed.slotKey]: confirmed,
+    })
+    const { getAllByText } = render(
+      <MyBookingsScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getAllByText("hourglass-outline").length).toBe(1)
+    expect(getAllByText("checkmark-circle").length).toBe(1)
+  })
+
+  it("renders accessibility label on pending status badge", () => {
+    const pending = makeBooking({ status: "pending" })
+    const store = createStore({ [pending.slotKey]: pending })
+    const { getByLabelText } = render(
+      <MyBookingsScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getByLabelText("Pending booking, waiting to sync")).toBeTruthy()
+  })
+
+  it("renders accessibility label on confirmed status badge", () => {
+    const confirmed = makeBooking({ status: "confirmed" })
+    const store = createStore({ [confirmed.slotKey]: confirmed })
+    const { getByLabelText } = render(
+      <MyBookingsScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getByLabelText("Confirmed booking")).toBeTruthy()
   })
 })

@@ -53,6 +53,7 @@ const ne: Translations = {
     errorTitle: "केही गलत भयो",
     errorBody: "तालिका लोड गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।",
     retry: "पुनः प्रयास गर्नुहोस्",
+    offlineNotice: "तपाईं अफलाइन हुनुहुन्छ। क्यास गरिएको उपलब्धता देखाउँदै।",
     bookSlot: "बुक गर्नुहोस्",
     slotTime: "{{start}} – {{end}}",
   },
@@ -62,6 +63,8 @@ const ne: Translations = {
     date: "मिति",
     time: "समय",
     confirm: "बुकिङ पुष्टि गर्नुहोस्",
+    confirmOffline: "अफलाइन बुक गर्नुहोस्",
+    offlineNotice: "तपाईं अफलाइन हुनुहुन्छ। यो बुकिङ पुनः जडान हुँदा सिंक हुनेछ।",
     alreadyBooked: "यो समय पहिलेनै बुक भइसकेको छ",
     alreadyBookedTitle: "पहिलेनै बुक भएको",
     successTitle: "बुकिङ पुष्टि भयो",
@@ -79,6 +82,8 @@ const ne: Translations = {
     cancelConfirmTitle: "बुकिङ रद्द गर्नुहोस्",
     cancelConfirmBody: "के तपाईं यो बुकिङ रद्द गर्न निश्चित हुनुहुन्छ?",
     bookedAt: "बुक गरिएको {{date}}",
+    offlineNotice: "तपाईं अफलाइन हुनुहुन्छ। पर्खिरहेका बुकिङहरू पुनः जडान हुँदा सिंक हुनेछन्।",
+    pendingSyncNotice: "{{count}} बुकिङ सिंक हुन पर्खिरहेको छ।",
   },
 }
 

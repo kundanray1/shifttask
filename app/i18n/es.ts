@@ -55,6 +55,7 @@ const es: Translations = {
     errorTitle: "Algo salió mal",
     errorBody: "No pudimos cargar el horario. Por favor, inténtalo de nuevo.",
     retry: "Reintentar",
+    offlineNotice: "Estás sin conexión. Mostrando disponibilidad en caché.",
     bookSlot: "Reservar",
     slotTime: "{{start}} – {{end}}",
   },
@@ -64,6 +65,8 @@ const es: Translations = {
     date: "Fecha",
     time: "Hora",
     confirm: "Confirmar Reserva",
+    confirmOffline: "Reservar Sin Conexión",
+    offlineNotice: "Estás sin conexión. Esta reserva se sincronizará al reconectarte.",
     alreadyBooked: "Este turno ya está reservado",
     alreadyBookedTitle: "Ya Reservado",
     successTitle: "Reserva Confirmada",
@@ -81,6 +84,8 @@ const es: Translations = {
     cancelConfirmTitle: "Cancelar Reserva",
     cancelConfirmBody: "¿Estás seguro de que deseas cancelar esta reserva?",
     bookedAt: "Reservado {{date}}",
+    offlineNotice: "Estás sin conexión. Las reservas pendientes se sincronizarán al reconectarte.",
+    pendingSyncNotice: "{{count}} reserva(s) esperando sincronización.",
   },
 }
 

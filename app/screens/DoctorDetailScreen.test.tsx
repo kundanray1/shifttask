@@ -19,6 +19,11 @@ jest.mock("@/services/api/ShiftCare", () => ({
   },
 }))
 
+let mockIsConnected = true
+jest.mock("@/hooks/useNetworkStatus", () => ({
+  useNetworkStatus: () => ({ isConnected: mockIsConnected }),
+}))
+
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -55,6 +60,7 @@ const mockRoute = {
 describe("DoctorDetailScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockIsConnected = true
   })
 
   it("shows error state with retry on fetch failure", async () => {
@@ -94,5 +100,52 @@ describe("DoctorDetailScreen", () => {
       expect(getByTestId("schedule-retry")).toBeTruthy()
     })
     expect(() => fireEvent.press(getByTestId("schedule-retry"))).not.toThrow()
+  })
+
+  it("shows cached slots when offline after initial fetch", async () => {
+    ;(ShiftCareService.getDoctorSchedule as jest.Mock).mockResolvedValue({
+      entries: [{ day_of_week: "Monday", available_at: "9:00AM", available_until: "10:00AM" }],
+      timezone: "UTC",
+    })
+
+    const Wrapper = createWrapper()
+    const { getByTestId, queryByTestId, rerender } = render(
+      <DoctorDetailScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: Wrapper },
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("detail-scroll")).toBeTruthy()
+    })
+
+    // Go offline
+    mockIsConnected = false
+    rerender(<DoctorDetailScreen navigation={mockNavigation} route={mockRoute} />)
+
+    // Cached data should still show slots, not error
+    expect(queryByTestId("schedule-error")).toBeNull()
+    expect(getByTestId("detail-scroll")).toBeTruthy()
+  })
+
+  it("shows offline banner when offline with cached data", async () => {
+    ;(ShiftCareService.getDoctorSchedule as jest.Mock).mockResolvedValue({
+      entries: [{ day_of_week: "Monday", available_at: "9:00AM", available_until: "10:00AM" }],
+      timezone: "UTC",
+    })
+
+    const Wrapper = createWrapper()
+    const { getByTestId, rerender } = render(
+      <DoctorDetailScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: Wrapper },
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("detail-scroll")).toBeTruthy()
+    })
+
+    mockIsConnected = false
+    rerender(<DoctorDetailScreen navigation={mockNavigation} route={mockRoute} />)
+
+    expect(getByTestId("detail-offline-banner")).toBeTruthy()
   })
 })

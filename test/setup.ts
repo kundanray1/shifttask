@@ -107,6 +107,19 @@ jest.mock("../app/i18n/index.ts", () => ({
   initI18n: jest.fn(),
 }))
 
+jest.mock("@react-native-community/netinfo", () => ({
+  addEventListener: jest.fn(() => jest.fn()),
+  fetch: jest.fn().mockResolvedValue({
+    isConnected: true,
+    isInternetReachable: true,
+  }),
+}))
+
+// Global fetch mock for pingApi fallback — tests that need specific behaviour override this
+if (typeof globalThis.fetch === "undefined") {
+  ;(globalThis as any).fetch = jest.fn().mockResolvedValue({ ok: true })
+}
+
 declare const tron // eslint-disable-line @typescript-eslint/no-unused-vars
 
 declare global {

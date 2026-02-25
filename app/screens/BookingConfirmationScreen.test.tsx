@@ -12,6 +12,11 @@ import type { SlotKey } from "@/types"
 
 import { BookingConfirmationScreen } from "./BookingConfirmationScreen"
 
+let mockIsConnected = true
+jest.mock("@/hooks/useNetworkStatus", () => ({
+  useNetworkStatus: () => ({ isConnected: mockIsConnected }),
+}))
+
 const SLOT = {
   doctorId: "Dr. Test",
   date: "2025-01-06",
@@ -71,6 +76,7 @@ function preloadedSlot() {
 describe("BookingConfirmationScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockIsConnected = true
   })
 
   it("disables confirm and shows warning when slot already booked", () => {
@@ -104,5 +110,56 @@ describe("BookingConfirmationScreen", () => {
     const state = store.getState()
     expect(state.bookings.bySlotKey[SLOT_KEY]).toBeDefined()
     expect(typeof state.bookings.bySlotKey[SLOT_KEY].createdAt).toBe("string")
+  })
+
+  it("creates confirmed booking when online", () => {
+    mockIsConnected = true
+    const store = createStore()
+    const { getByTestId } = render(
+      <BookingConfirmationScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    fireEvent.press(getByTestId("confirm-booking-btn"))
+    expect(store.getState().bookings.bySlotKey[SLOT_KEY].status).toBe("confirmed")
+  })
+
+  it("creates pending booking when offline", () => {
+    mockIsConnected = false
+    const store = createStore()
+    const { getByTestId } = render(
+      <BookingConfirmationScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+    expect(getByTestId("offline-banner")).toBeTruthy()
+    fireEvent.press(getByTestId("confirm-booking-btn"))
+    expect(store.getState().bookings.bySlotKey[SLOT_KEY].status).toBe("pending")
+  })
+
+  it("allows offline booking from cached slots (fetch → offline → book)", () => {
+    // Start online — initial data fetch would have succeeded
+    mockIsConnected = true
+    const store = createStore()
+
+    const { getByTestId, queryByTestId, rerender } = render(
+      <BookingConfirmationScreen navigation={mockNavigation} route={mockRoute} />,
+      { wrapper: createWrapper(store) },
+    )
+
+    // Verify online state — no offline banner
+    expect(queryByTestId("offline-banner")).toBeNull()
+
+    // Go offline — simulates network dropping after initial fetch
+    mockIsConnected = false
+    rerender(<BookingConfirmationScreen navigation={mockNavigation} route={mockRoute} />)
+
+    // Offline banner should appear
+    expect(getByTestId("offline-banner")).toBeTruthy()
+
+    // Book from cached slot — should create pending booking
+    fireEvent.press(getByTestId("confirm-booking-btn"))
+    const booking = store.getState().bookings.bySlotKey[SLOT_KEY]
+    expect(booking).toBeDefined()
+    expect(booking.status).toBe("pending")
+    expect(booking.doctorId).toBe(SLOT.doctorId)
   })
 })
